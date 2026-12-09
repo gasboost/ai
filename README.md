@@ -136,3 +136,7 @@ order (`tool`, then `agent`) using npm Trusted Publishing.
 Publish both initial `0.1.0` releases locally in that same order, then configure each
 npm package's GitHub Trusted Publisher for `gasboost/ai` and `publish.yml`.
 Subsequent releases require updating the package versions in a pull request.
+
+The maintainer sets up and publishes `@gasboost/mcp@0.1.0` manually after merge.
+Automatic publishing of later MCP releases requires adding `mcp` to
+[`publish.yml`](.github/workflows/publish.yml) and configuring npm Trusted Publishing.

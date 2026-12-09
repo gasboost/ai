@@ -25,20 +25,17 @@ try {
     assert(!JSON.stringify(packed).match(/workspace:|file:/));
     return tarball;
   });
-  // Use the same App build as the workspace integration tests.
-  const app = join(root, "packages", "mcp", "node_modules", "@gasboost", "app");
-  const { version: appVersion } = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
-  run("pnpm", ["pack", "--pack-destination", scratch], app);
-  // Install the three workspace artifacts together and pin their shared dependencies.
-  const overrides = {
-    "@gasboost/tool": `file:${tarballs[0]}`,
-    "@gasboost/app": `file:${join(scratch, `gasboost-app-${appVersion}.tgz`)}`,
-  };
+  const appManifest = join(root, "packages", "mcp", "node_modules", "@gasboost", "app", "package.json");
+  const { version: appVersion } = JSON.parse(readFileSync(appManifest, "utf8"));
+  // Use the packed workspace Tool package and the published App version under test.
   writeFileSync(join(scratch, "package.json"), JSON.stringify({
     private: true,
-    pnpm: { overrides },
+    pnpm: { overrides: { "@gasboost/tool": `file:${tarballs[0]}` } },
   }));
-  run("pnpm", ["add", ...tarballs, overrides["@gasboost/app"], "@gasboost/gemini@0.1.0", "@gasboost/openai@0.1.0", "@types/google-apps-script@2.0.13"]);
+  run("pnpm", [
+    "add", ...tarballs, `@gasboost/app@${appVersion}`,
+    "@gasboost/gemini@0.1.0", "@gasboost/openai@0.1.0", "@types/google-apps-script@2.0.13",
+  ]);
   run("node", ["-e", `
     const assert = require("node:assert/strict");
     const tool = require("@gasboost/tool");

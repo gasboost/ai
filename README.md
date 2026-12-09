@@ -124,9 +124,7 @@ Provider-specific response IDs are returned as opaque `continuationId` values. T
 ## Development And Publishing
 
 Install the workspace with `pnpm install --frozen-lockfile`.
-The MCP package requires the App APIs introduced in [gasboost/app#88](https://github.com/gasboost/app/pull/88).
-The npm version in the lockfile predates those APIs. Until an updated App release
-is available, MCP tests and builds require a local build of that revision.
+The MCP package requires `@gasboost/app` 5.6.0 or later in the 5.x series.
 Run `pnpm typecheck`, `pnpm test`, and `pnpm pack:smoke` before publishing.
 The smoke check builds and packs all three packages, installs the tarballs into an isolated
 consumer, executes a tool-call round trip, and checks both provider clients against
@@ -138,4 +136,3 @@ order (`tool`, then `agent`) using npm Trusted Publishing.
 Publish both initial `0.1.0` releases locally in that same order, then configure each
 npm package's GitHub Trusted Publisher for `gasboost/ai` and `publish.yml`.
 Subsequent releases require updating the package versions in a pull request.
-MCP publishing is pending the App release.

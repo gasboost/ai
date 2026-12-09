@@ -4,7 +4,7 @@ Google Apps Script の `doPost` で、同期 Tool を MCP クライアントに�
 
 ## 準備
 
-- GAS の V8 ランタイムと、`AppsScriptRouter`、`AppsScriptMiddlewareChain`、型ユーティリティを公開する `@gasboost/app` が必要です。これらの API は [app#88](https://github.com/gasboost/app/pull/88) でマージされました。npm の `5.5.1` には含まれていません。
+- GAS の V8 ランタイムと、`@gasboost/app` 5.6.0 以上の 5.x が必要です。5.6.0 では `AppsScriptRouter`、`AppsScriptMiddlewareChain`、型ユーティリティが公開されています。 [app#88](https://github.com/gasboost/app/pull/88)
 - 型からのスキーマ生成は [dev#82](https://github.com/gasboost/dev/issues/82) の `@gasboost/vite` の `mcp()` が担当します。そのプラグインが利用可能になったら `plugins` に追加します。ランタイムを単独でテストするときは生成済みスキーマを fixture として渡せます。
 
 ```ts

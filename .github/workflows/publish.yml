@@ -38,13 +38,22 @@ jobs:
       - name: Publish unpublished versions in dependency order
         run: |
           set -eu
-          for package in tool agent; do
+          for package in tool agent mcp; do
             name=$(node -p "require('./packages/$package/package.json').name")
             version=$(node -p "require('./packages/$package/package.json').version")
             npm_view_output=$(mktemp)
             if npm view "$name@$version" version >"$npm_view_output" 2>&1; then
               echo "$name@$version is already published"
             elif grep -q 'E404' "$npm_view_output"; then
+              # The maintainer publishes MCP once and configures npm Trusted Publishing.
+              if [ "$package" = mcp ] && ! npm view "$name" name >"$npm_view_output" 2>&1; then
+                if grep -q 'E404' "$npm_view_output"; then
+                  echo "$name is awaiting its first manual publication"
+                  continue
+                fi
+                cat "$npm_view_output"
+                exit 1
+              fi
               pnpm --filter "$name" publish --access public --no-git-checks
             else
               cat "$npm_view_output"

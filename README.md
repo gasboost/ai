@@ -132,11 +132,11 @@ the published declaration files without workspace path aliases.
 
 CI runs those checks for pull requests and pushes to `main`. After successful `main`
 push CI, Publish checks npm versions and publishes missing versions in dependency
-order (`tool`, then `agent`) using npm Trusted Publishing.
-Publish both initial `0.1.0` releases locally in that same order, then configure each
-npm package's GitHub Trusted Publisher for `gasboost/ai` and `publish.yml`.
-Subsequent releases require updating the package versions in a pull request.
+order (`tool`, `agent`, then `mcp`) using npm Trusted Publishing.
+The initial `tool` and `agent` releases are published locally in that order, with
+npm Trusted Publishing configured for subsequent releases.
 
-The maintainer sets up and publishes `@gasboost/mcp@0.1.0` manually after merge.
-Automatic publishing of later MCP releases requires adding `mcp` to
-[`publish.yml`](.github/workflows/publish.yml) and configuring npm Trusted Publishing.
+The maintainer publishes `@gasboost/mcp@0.1.0` manually and configures its
+npm Trusted Publisher for `gasboost/ai` and `publish.yml`. The workflow skips
+MCP until the package exists on npm. Update the package version in a pull request
+to publish a later release automatically.

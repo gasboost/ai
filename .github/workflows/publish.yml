@@ -34,7 +34,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm pack:smoke
+      - run: pnpm pack:smoke "$RUNNER_TEMP/gasboost-release"
       - name: Publish unpublished versions in dependency order
         run: |
           set -eu
@@ -54,7 +54,7 @@ jobs:
                 cat "$npm_view_output"
                 exit 1
               fi
-              pnpm --filter "$name" publish --access public --no-git-checks
+              npm publish "$RUNNER_TEMP/gasboost-release/gasboost-$package-$version.tgz" --access public
             else
               cat "$npm_view_output"
               exit 1

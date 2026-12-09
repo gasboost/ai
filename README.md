@@ -132,7 +132,8 @@ the published declaration files without workspace path aliases.
 
 CI runs those checks for pull requests and pushes to `main`. After successful `main`
 push CI, Publish checks npm versions and publishes missing versions in dependency
-order (`tool`, `agent`, then `mcp`) using npm Trusted Publishing.
+order (`tool`, `agent`, then `mcp`) using npm Trusted Publishing. It uploads the
+same tarballs that passed the independent consumer checks.
 The initial `tool` and `agent` releases are published locally in that order, with
 npm Trusted Publishing configured for subsequent releases.
 

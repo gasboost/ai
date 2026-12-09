@@ -1,11 +1,12 @@
 # gasboost/ai
 
-Provider-neutral tools and an Apps Script-friendly agent runtime for Gasboost.
+Provider-neutral tools, agents, and an MCP server for Gasboost on Google Apps Script.
 
-This repository contains two packages:
+This repository contains three packages:
 
 - `@gasboost/tool`: reusable executable tool definitions with provider-neutral JSON Schema.
 - `@gasboost/agent`: `AppsScriptAgent` orchestration for Gemini Interactions and OpenAI Responses.
+- [`@gasboost/mcp`](packages/mcp/README.md): a synchronous MCP server for Apps Script POST handlers.
 
 `@gasboost/tool` does not import Gemini, OpenAI, Vite, or Apps Script APIs. It stores a description, a handler, and a runtime JSON Schema once build tooling has materialized it.
 
@@ -122,16 +123,20 @@ Provider-specific response IDs are returned as opaque `continuationId` values. T
 
 ## Development And Publishing
 
-The repository installs independently with `pnpm install --frozen-lockfile`.
-Provider development dependencies come from npm; no sibling repositories are required.
+Install the workspace with `pnpm install --frozen-lockfile`.
+The MCP package requires `@gasboost/app` 5.6.0 or later in the 5.x series.
 Run `pnpm typecheck`, `pnpm test`, and `pnpm pack:smoke` before publishing.
-The smoke check builds and packs both packages, installs the tarballs into an isolated
+The smoke check builds and packs all three packages, installs the tarballs into an isolated
 consumer, executes a tool-call round trip, and checks both provider clients against
 the published declaration files without workspace path aliases.
 
 CI runs those checks for pull requests and pushes to `main`. After successful `main`
 push CI, Publish checks npm versions and publishes missing versions in dependency
-order (`tool`, then `agent`) using npm Trusted Publishing.
-Publish both initial `0.1.0` releases locally in that same order, then configure each
-npm package's GitHub Trusted Publisher for `gasboost/ai` and `publish.yml`.
-Subsequent releases require updating the package versions in a pull request.
+order (`tool`, `agent`, then `mcp`) using npm Trusted Publishing.
+The initial `tool` and `agent` releases are published locally in that order, with
+npm Trusted Publishing configured for subsequent releases.
+
+The maintainer publishes `@gasboost/mcp@0.1.0` manually and configures its
+npm Trusted Publisher for `gasboost/ai` and `publish.yml`. The workflow skips
+MCP until the package exists on npm. Update the package version in a pull request
+to publish a later release automatically.

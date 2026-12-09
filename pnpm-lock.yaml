@@ -13,7 +13,7 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.0.0
-        version: 5.0.3(vite@8.3.2)
+        version: 5.0.3(@types/node@24.19.4)(vite@8.3.2(@types/node@24.19.4))
 
   packages/agent:
     dependencies:
@@ -31,15 +31,88 @@ importers:
         specifier: ^2.0.13
         version: 2.0.13
 
+  packages/mcp:
+    dependencies:
+      '@gasboost/tool':
+        specifier: workspace:*
+        version: link:../tool
+      json-schema-library:
+        specifier: ^11.6.16
+        version: 11.6.16
+    devDependencies:
+      '@gasboost/app':
+        specifier: ^5.6.0
+        version: 5.6.0
+      '@gasboost/auth':
+        specifier: ^0.15.0
+        version: 0.15.0
+      '@gasboost/auth-app':
+        specifier: ^0.11.0
+        version: 0.11.0(@gasboost/app@5.6.0)(@gasboost/auth@0.15.0)
+      '@gasboost/fake-core':
+        specifier: ^0.4.0
+        version: 0.4.0
+      '@gasboost/fake-node':
+        specifier: ^0.3.0
+        version: 0.3.0(date-fns@4.4.0)
+      '@types/google-apps-script':
+        specifier: ^2.0.13
+        version: 2.0.13
+      '@types/node':
+        specifier: ^24.19.4
+        version: 24.19.4
+      vite:
+        specifier: ^8.3.2
+        version: 8.3.2(@types/node@24.19.4)
+
   packages/tool: {}
 
 packages:
+
+  '@gasboost/app@5.6.0':
+    resolution: {integrity: sha512-fEVumZ8h5ULXnzLJDHoGPZoMa3QU+0E7cuctxAKlcALncH6W7gOaYEWCoj0rAb4MzgsgZV+JnjKsawkaDgvG+g==}
+
+  '@gasboost/auth-app@0.11.0':
+    resolution: {integrity: sha512-73CLCka5iuOmpSk1lRw4AGHWamBpQtS6NsEeLxXYFGF8K18z4gQAxRNNrCe+1ANEcrqA2gvSJCPs6u3s4OitCg==}
+    peerDependencies:
+      '@gasboost/app': ^5.5.0
+      '@gasboost/auth': ^0.15.0
+
+  '@gasboost/auth-client@0.8.1':
+    resolution: {integrity: sha512-s9HKkUXGs31aQawOL8eY25ZJjyDQ0N+dO4JLzUmqGJ5cMB9jcEOy/QrynViPL5+SLoORbmLWS0G9VV5JGq9ItA==}
+    peerDependencies:
+      '@gasboost/client': ^0.5.0 || ^0.6.0 || ^0.7.0
+    peerDependenciesMeta:
+      '@gasboost/client':
+        optional: true
+
+  '@gasboost/auth@0.15.0':
+    resolution: {integrity: sha512-1YhyrmoaIW7L/ZtGOUxVehsAExYcmx8wjjXoJr2v7Q8KLoJidWiOKmpMMqNgxq+6dc7uYp5OjwqM8ecJJ9BhPg==}
+
+  '@gasboost/fake-core@0.4.0':
+    resolution: {integrity: sha512-7lcKOCEKBEsgXh31MXrNM4ehHuVjpR0UNVkTcahGcPLV3J/eVhcGwW5ZroRCtwKylKvJKW/V1i8pZ/smiHmRzQ==}
+
+  '@gasboost/fake-node@0.3.0':
+    resolution: {integrity: sha512-iBTUo/cIntbI5Eqnnh7GfpI+yDrk4uhCKgEPdfPuIftfZjBIByrecHluQjAoTVrnsmpTEWXc6HaAGqEk7R0rGQ==}
 
   '@gasboost/gemini@0.1.0':
     resolution: {integrity: sha512-9vCRVH6jHDKfk83xn0mPDD7F9m5QLKK0TwXg8LxMr6J8s/4ECxQL7RXvknTsPFc0TxY2XDVI4d74prC2qguZag==}
 
   '@gasboost/openai@0.1.0':
     resolution: {integrity: sha512-1k7JV0gnR5PVwlfzfIWmbi2zER4rdCKXz2RjO+UUS7DKVyTS+7iHry+OWFCyz3JmDD8UXPLMDU/Ahqqc6gof9Q==}
+
+  '@gasboost/table@0.1.0':
+    resolution: {integrity: sha512-eJ0QNsbYSB/MB+XGLw5jiTVqL6I26+9HiZ6Uj4TmU9tGHQfiJl21EWgUgDr1HHtjxYKrVA3V12ShRWnni82/6A==}
+    peerDependencies:
+      zod: ^4.5.4
+
+  '@hyperjump/json-schema-formats@1.2.0':
+    resolution: {integrity: sha512-2nhOLInnldMRwyDWM43ciaX8vuxvOZNfqrouKCF1pwBZLS2mP6P1M++BB+y9WzX1aY8WZEXv5zgnnTgjxiHCRg==}
+    engines: {node: '>=22.12.0 <23 || >=24.0.0'}
+
+  '@hyperjump/uri@2.0.2':
+    resolution: {integrity: sha512-gNQzKwYQzfYWVV8bzr17WZiyc7ep6Cx36ZMilz2LYs0xRbwUDNMfLM7lSSpj6lDD2ChPNj6hMQkmyvbB7pVjLA==}
+    engines: {node: '>=22.1'}
 
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
@@ -147,6 +220,9 @@ packages:
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
 
+  '@sagold/json-pointer@7.2.1':
+    resolution: {integrity: sha512-8EX4r5Royl5M3qNPTh5W5njdOtRqbWgQfVv26DbzjGj2/55b60EqvbiqUIglzw7fADfY/Io6jDJxGNJHmC+g8g==}
+
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
 
@@ -158,6 +234,9 @@ packages:
 
   '@types/google-apps-script@2.0.13':
     resolution: {integrity: sha512-prNQIdxdoZu0oSzu1MpiSPblBnN9Gvs3Kbi5g3LNdjnmTwwvneVPAM/mQNDA+/CPMQOrfQRfN43ssS/O8vMGZg==}
+
+  '@types/node@24.19.4':
+    resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
@@ -301,6 +380,14 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
+  date-fns-tz@3.2.0:
+    resolution: {integrity: sha512-sg8HqoTEulcbbbVXeg84u5UnlsQa8GS5QXMqjjYIhS4abEVVKIUwe0/l/UhrZdKaL/W5eWZNlbTeEIiOXTcsBQ==}
+    peerDependencies:
+      date-fns: ^3.0.0 || ^4.0.0
+
+  date-fns@4.4.0:
+    resolution: {integrity: sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==}
+
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
@@ -315,6 +402,15 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
+  fast-copy@4.3.4:
+    resolution: {integrity: sha512-o+7Dj5GG97OeQdPAVAo9EQE3O8YmRqUjCg0iqk9P2xH3IXI7rQPRyanWdoqK1QIzGje1oKF+kQudEStF93atyw==}
+
+  fast-deep-equal@3.1.3:
+    resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
+
+  fast-uri@4.2.4:
+    resolution: {integrity: sha512-ARrctoImibWG27hlPe0Gc93d6HwZBYipqd9QhnXyYzS101vKmqx2J/1R8kzhnnYTph0umtJqu9rqIuYtVDaAOg==}
+
   fdir@6.5.0:
     resolution: {integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==}
     engines: {node: '>=12.0.0'}
@@ -324,10 +420,20 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
+
+  idn-hostname@16.0.4:
+    resolution: {integrity: sha512-U+LwefPYZbZyZQcRryjB4rNKkrK7ylbYkKFU2NnaQKjIw466vqDWnxaLa62rCG++Iv8NAm8emnn1NZScKjPTIw==}
+    engines: {node: '>=22.12.0 <23 || >=24.0.0'}
+
+  json-schema-library@11.6.16:
+    resolution: {integrity: sha512-DefZu5+3mP4JY0957Eaidr8fDC0ro2ObBz/9mOyyjHQnxLfpt1uevi3hDmzbYexWBiy3HEvtavMaUp90aNli6Q==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -422,6 +528,10 @@ packages:
     resolution: {integrity: sha512-RRuzqDtt5Y9h3quz5hWhK+TPnsmVs6WwSU6LkJMeY4HstUEDuYTG8UJSdawMRzmzAtV+KEoG8N3Qg2qLy5vM/A==}
     engines: {node: ^10 || ^12 || >=14}
 
+  punycode@2.3.1:
+    resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
+    engines: {node: '>=6'}
+
   rolldown@1.2.12:
     resolution: {integrity: sha512-8wafseiaG80xmXSfqidUNqZcylTlhmPZZt+za2m+js2sFZ8dTNlhIOV2WcbIPx2hgwPBJpEUGFAMZ9bgBBLTSQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -450,6 +560,12 @@ packages:
     resolution: {integrity: sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==}
     engines: {node: '>=16.20.0'}
     hasBin: true
+
+  undici-types@7.24.6:
+    resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
+
+  valid-url@1.0.9:
+    resolution: {integrity: sha512-QQDsV8OnSf5Uc30CKSwG9lnhMPe6exHtTXLRYX8uMwKENy640pU+2BgBL0LRbDh/eYRahNCS7aewCx0wf3NYVA==}
 
   vite@8.3.2:
     resolution: {integrity: sha512-SQr1x6W5vVSbROg7vsyXIaxK9b0G7zsT68acdWWRmnBUsgDieLCRG+Rep9WdZgcposvv/GSnr4GUUBqB3vXq6w==}
@@ -540,11 +656,52 @@ packages:
     engines: {node: '>=20.11'}
     hasBin: true
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
+
+  '@gasboost/app@5.6.0': {}
+
+  '@gasboost/auth-app@0.11.0(@gasboost/app@5.6.0)(@gasboost/auth@0.15.0)':
+    dependencies:
+      '@gasboost/app': 5.6.0
+      '@gasboost/auth': 0.15.0
+      '@gasboost/auth-client': 0.8.1
+    transitivePeerDependencies:
+      - '@gasboost/client'
+
+  '@gasboost/auth-client@0.8.1': {}
+
+  '@gasboost/auth@0.15.0':
+    dependencies:
+      '@gasboost/table': 0.1.0(zod@4.6.7)
+      zod: 4.6.7
+
+  '@gasboost/fake-core@0.4.0': {}
+
+  '@gasboost/fake-node@0.3.0(date-fns@4.4.0)':
+    dependencies:
+      '@gasboost/fake-core': 0.4.0
+      date-fns-tz: 3.2.0(date-fns@4.4.0)
+      fflate: 0.8.4
+    transitivePeerDependencies:
+      - date-fns
 
   '@gasboost/gemini@0.1.0': {}
 
   '@gasboost/openai@0.1.0': {}
+
+  '@gasboost/table@0.1.0(zod@4.6.7)':
+    dependencies:
+      zod: 4.6.7
+
+  '@hyperjump/json-schema-formats@1.2.0':
+    dependencies:
+      '@hyperjump/uri': 2.0.2
+      idn-hostname: 16.0.4
+
+  '@hyperjump/uri@2.0.2': {}
 
   '@jridgewell/resolve-uri@3.1.2': {}
 
@@ -604,6 +761,8 @@ snapshots:
 
   '@rolldown/pluginutils@1.0.1': {}
 
+  '@sagold/json-pointer@7.2.1': {}
+
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -614,6 +773,10 @@ snapshots:
   '@types/estree@1.0.9': {}
 
   '@types/google-apps-script@2.0.13': {}
+
+  '@types/node@24.19.4':
+    dependencies:
+      undici-types: 7.24.6
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     optional: true
@@ -675,20 +838,26 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@vitest/mocker@5.0.3(vite@8.3.2)':
+  '@vitest/mocker@5.0.3(vite@8.3.2(@types/node@24.19.4))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.0.3
       estree-walker: 3.0.3
       magic-string: 1.4.2
     optionalDependencies:
-      vite: 8.3.2
+      vite: 8.3.2(@types/node@24.19.4)
 
   '@vitest/spy@5.0.3': {}
 
   assertion-error@2.0.1: {}
 
   chai@6.3.0: {}
+
+  date-fns-tz@3.2.0(date-fns@4.4.0):
+    dependencies:
+      date-fns: 4.4.0
+
+  date-fns@4.4.0: {}
 
   detect-libc@2.1.2: {}
 
@@ -700,12 +869,33 @@ snapshots:
 
   expect-type@1.4.0: {}
 
+  fast-copy@4.3.4: {}
+
+  fast-deep-equal@3.1.3: {}
+
+  fast-uri@4.2.4: {}
+
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.8.4: {}
+
   fsevents@2.3.3:
     optional: true
+
+  idn-hostname@16.0.4:
+    dependencies:
+      punycode: 2.3.1
+
+  json-schema-library@11.6.16:
+    dependencies:
+      '@hyperjump/json-schema-formats': 1.2.0
+      '@sagold/json-pointer': 7.2.1
+      fast-copy: 4.3.4
+      fast-deep-equal: 3.1.3
+      fast-uri: 4.2.4
+      valid-url: 1.0.9
 
   lightningcss-android-arm64@1.33.0:
     optional: true
@@ -774,6 +964,8 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.2
 
+  punycode@2.3.1: {}
+
   rolldown@1.2.12:
     dependencies:
       '@oxc-project/types': 0.152.0
@@ -831,7 +1023,11 @@ snapshots:
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
 
-  vite@8.3.2:
+  undici-types@7.24.6: {}
+
+  valid-url@1.0.9: {}
+
+  vite@8.3.2(@types/node@24.19.4):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -839,12 +1035,13 @@ snapshots:
       rolldown: 1.2.12
       tinyglobby: 0.2.17
     optionalDependencies:
+      '@types/node': 24.19.4
       fsevents: 2.3.3
 
-  vitest@5.0.3(vite@8.3.2):
+  vitest@5.0.3(@types/node@24.19.4)(vite@8.3.2(@types/node@24.19.4)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.0.3(vite@8.3.2)
+      '@vitest/mocker': 5.0.3(vite@8.3.2(@types/node@24.19.4))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -855,9 +1052,13 @@ snapshots:
       tinybench: 6.2.0
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.3.2
+      vite: 8.3.2(@types/node@24.19.4)
       why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 24.19.4
     transitivePeerDependencies:
       - msw
 
   why-is-node-running@3.2.1: {}
+
+  zod@4.6.7: {}

@@ -1,3 +1,4 @@
+import type { JsonObject } from "@gasboost/tool";
 import {
   AppsScript,
   AppsScriptPostRequest,
@@ -87,14 +88,19 @@ afterEach(() => vi.unstubAllGlobals());
 describe("JSON-RPC", () => {
   const invoke = wrap(new McpServer(serverOptions).tool("count", tool));
 
-  it.each(["2025-03-26", "2025-06-18", "2025-11-25", "unrecognized"])("negotiates %s", (version) => {
+  it.each([
+    ["2025-03-26", "2025-11-25"],
+    ["2025-06-18", "2025-06-18"],
+    ["2025-11-25", "2025-11-25"],
+    ["unrecognized", "2025-11-25"],
+  ])("negotiates %s as %s on the default URL", (version, agreed) => {
     const initialization = request("initialize", {
       protocolVersion: version, capabilities: {}, clientInfo: { name: "tester", version: "1" },
     });
     expect(invoke(initialization)).toEqual({
       jsonrpc: "2.0", id: 1,
       result: {
-        protocolVersion: version === "unrecognized" ? "2025-11-25" : version,
+        protocolVersion: agreed,
         capabilities: { tools: {} }, serverInfo: serverOptions,
       },
     });
@@ -122,16 +128,26 @@ describe("JSON-RPC", () => {
     expect(invoke(message)).toMatchObject({ jsonrpc: "2.0", id, error: { code } });
   });
 
-  it("publishes and returns structured outputs only in the modern compatibility mode", () => {
-    const listedTool = { name: "count", description: "count", inputSchema };
-    expect(invoke(request("tools/list")).result.tools).toEqual([{ ...listedTool, outputSchema }]);
-    expect(invoke(request("tools/list"), ["2025-03-26"]).result.tools).toEqual([listedTool]);
-    expect(invoke(call("count", { count: 2 })).result).toEqual({
-      content: [{ type: "text", text: '{"total":2}' }], structuredContent: { total: 2 },
+  it.each([
+    { versions: undefined, agreed: "2025-11-25", structured: true },
+    { versions: ["2025-03-26"], agreed: "2025-03-26", structured: false },
+  ])("keeps an older client's initialize, list, and call in the URL's mode ($agreed)", ({ versions, agreed, structured }) => {
+    const initialization = request("initialize", {
+      protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "tester", version: "1" },
     });
-    expect(invoke(call("count", { count: 2 }), ["2025-03-26"]).result).toEqual({
+    expect(invoke(initialization, versions).result.protocolVersion).toBe(agreed);
+    expect(invoke({ jsonrpc: "2.0", method: "notifications/initialized" }, versions)).toBe("");
+
+    expect(invoke(request("tools/list"), versions).result.tools).toEqual([{
+      name: "count", description: "count", inputSchema, ...(structured && { outputSchema }),
+    }]);
+    expect(invoke(call("count", { count: 2 }), versions).result).toEqual({
       content: [{ type: "text", text: '{"total":2}' }],
+      ...(structured && { structuredContent: { total: 2 } }),
     });
+  });
+
+  it("rejects unsupported or ambiguous URL versions", () => {
     expect(invoke(request("ping"), ["bad"]).error.code).toBe(-32602);
     expect(invoke(request("ping"), ["2025-03-26", "2025-06-18"]).error.code).toBe(-32602);
     expect(invoke(request("ping"), [""]).error.code).toBe(-32602);
@@ -184,17 +200,21 @@ describe("tool registration and execution", () => {
     expect(invoke(call("void")).result).toEqual({ content: [] });
   });
 
-  it("keeps output failures internal in every protocol version", () => {
-    const cyclic: Record<string, unknown> = {};
+  it.each([
+    { mode: "modern", versions: undefined },
+    { mode: "legacy", versions: ["2025-03-26"] },
+  ])("keeps output failures internal in $mode mode", ({ versions }) => {
+    const cyclic: JsonObject = {};
+    const returnsDate: () => void = () => new Date();
     cyclic.self = cyclic;
     const malformed = new McpServer(serverOptions)
       .tool("schema", { ...tool, handler: () => ({ total: "secret" }) })
       .tool("cyclic", { ...tool, outputSchema: undefined, handler: () => cyclic })
       .tool("infinite", { ...tool, outputSchema: undefined, handler: () => Infinity })
-      .tool("date", { ...tool, outputSchema: undefined, handler: () => new Date() });
+      .tool("date", { ...tool, outputSchema: undefined, handler: returnsDate });
     const invoke = wrap(malformed);
     for (const name of ["schema", "cyclic", "infinite", "date"]) {
-      expect(invoke(call(name, { count: 2 }), ["2025-03-26"])).toEqual({
+      expect(invoke(call(name, { count: 2 }), versions)).toEqual({
         jsonrpc: "2.0", id: 1, error: { code: -32603, message: "Internal error" },
       });
     }
@@ -245,7 +265,7 @@ describe("tool registration and execution", () => {
       try { next(); } catch { return "masked"; }
       return "masked";
     };
-    const handler = (() => ({ then })) as () => unknown;
+    const handler: () => void = () => ({ then });
     const invoke = wrap(new McpServer(serverOptions).tool("then", {
       description: "thenable", inputSchema: emptySchema, handler, middlewares: [middleware],
     }));

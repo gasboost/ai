@@ -46,19 +46,19 @@ server.tool("bad-order", {
   middlewares: [checkPermission, loadRecord],
   handler: () => undefined,
 });
-// @ts-expect-error async handlers cannot be registered.
 server.tool("async", {
   description: "async",
+  // @ts-expect-error async handlers cannot be registered.
   handler: async () => "never",
 });
-// @ts-expect-error A callable then is rejected, even without PromiseLike.
 server.tool("thenable", {
   description: "thenable",
+  // @ts-expect-error A callable then is rejected, even without PromiseLike.
   handler: () => ({ then() {} }),
 });
-// @ts-expect-error A union containing an asynchronous return is rejected.
 server.tool("mixed", {
   description: "possibly async",
+  // @ts-expect-error A union containing an asynchronous return is rejected.
   handler: () => Math.random() > 0.5 ? "ready" : Promise.resolve("later"),
 });
 
@@ -100,10 +100,41 @@ server.tools({
     handler: () => "",
   },
 });
-// @ts-expect-error An externally defined handler still has to be synchronous.
 mcpToolDefine({
   invalid: {
     description: "async external definition",
+    // @ts-expect-error An externally defined handler still has to be synchronous.
     handler: async () => "never",
   },
 });
+
+server.tool("date", {
+  description: "not JSON",
+  // @ts-expect-error Date instances cannot be returned.
+  handler: () => new Date(),
+});
+server.tool("function", {
+  description: "not JSON",
+  // @ts-expect-error Returning a function is not allowed.
+  handler: () => () => "no",
+});
+server.tool("json", {
+  description: "valid JSON",
+  handler: () => ({ values: [1, true, ["ok", null]] }),
+});
+
+const asyncTool = { description: "async", handler: async () => "later" };
+const thenableTool = { description: "thenable", handler: () => ({ then() {} }) };
+const dateTool = { description: "date", handler: () => new Date() };
+const functionTool = { description: "function", handler: () => () => "no" };
+
+// @ts-expect-error A middleware-free batch must be synchronous.
+server.tools({ asyncTool });
+// @ts-expect-error A batch with middleware cannot return a thenable.
+server.tools({ thenableTool: { ...thenableTool, middlewares: [loadRecord] } });
+// @ts-expect-error A batch with middleware must also return JSON or void.
+server.tools({ dateTool: { ...dateTool, middlewares: [loadRecord] } });
+// @ts-expect-error The definition helper also rejects non-JSON results.
+mcpToolDefine({ functionTool });
+// @ts-expect-error An external set passed directly still must be synchronous.
+server.tools({ asyncTool, functionTool });

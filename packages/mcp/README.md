@@ -60,12 +60,18 @@ export const doPost = (event: GoogleAppsScript.Events.DoPost) => app.callPost(ev
 | JSON オブジェクト | JSON をテキストにし、対応版では `structuredContent` も返す |
 | `void`、`undefined` | 空の `content` |
 
-入力スキーマ違反や Tool 実行中の例外は `isError: true` を返します。出力スキーマ違反や JSON に変換できない結果は JSON-RPC の内部エラーです。例外詳細は既定で伏せます。`onError(error, toolName)` を指定する場合は、固定の公開メッセージなど、秘密値やスタックを含まない文字列だけを返してください。
+入力スキーマ違反や Tool 実行中の例外は `isError: true` を返します。個別登録、一括登録、`mcpToolDefine()` の Handler は型上も `JsonValue | void` を返す必要があります。出力スキーマ違反や JSON に変換できない結果は JSON-RPC の内部エラーです。例外詳細は既定で伏せます。`onError(error, toolName)` を指定する場合は、固定の公開メッセージなど、秘密値やスタックを含まない文字列だけを返してください。
 
 ## 対応プロトコルと GAS の制約
 
-`initialize` では `2025-11-25`、`2025-06-18`、`2025-03-26` を扱い、未対応版を提示された場合は `2025-11-25` を返します。対応メソッドは `initialize`、`ping`、`tools/list`、`tools/call` と `notifications/initialized` です。通知は空ボディを返します。
+`initialize`、`ping`、`tools/list`、`tools/call` と `notifications/initialized` に対応します。通知は空ボディを返します。
 
-GAS の POST イベントから `MCP-Protocol-Version` ヘッダーを取得できません。セッションを発行せず、`initialize` の結果も保持しません。既定の後続リクエストでは `outputSchema` と `structuredContent` を有効にします。これは、バージョン不明時に `2025-03-26` を想定する公式の HTTP フォールバックと異なります。旧クライアントには接続 URL に `&mcpVersion=2025-03-26` を加えます。この指定は全リクエストに適用され、初期化時の応答バージョンも固定します。このモードでは出力検証を行い、JSON テキストだけを返します。 [MCP ライフサイクル](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) · [MCP トランスポート](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) · [構造化出力](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#structured-content)
+GAS の POST イベントから `MCP-Protocol-Version` ヘッダーを取得できません。このため、接続 URL でリクエストごとの互換モードを決めます。セッションは発行せず、`initialize` の結果も保持しません。
+
+- `mcpVersion` の指定がない URL では、`initialize` は `2025-11-25` または `2025-06-18` を受け入れます。旧版や未対応版が提示された場合は `2025-11-25` を返し、後続リクエストでは `outputSchema` と `structuredContent` を有効にします。
+- `mcpVersion=2025-03-26` を指定した URL では、`initialize` は `2025-03-26` を返します。同じ URL での `tools/list` は `outputSchema` を省き、`tools/call` は出力検証後に JSON オブジェクトをテキストだけで返します。
+- `mcpVersion=2025-06-18` または `mcpVersion=2025-11-25` を指定すると、`initialize` の応答バージョンを固定し、構造化出力を有効にします。
+
+`mcpVersion` 未指定時の動作は、バージョン不明時に `2025-03-26` を想定する公式の HTTP フォールバックと異なります。 [MCP ライフサイクル](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle) · [MCP トランスポート](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) · [構造化出力](https://modelcontextprotocol.io/specification/2025-06-18/server/tools#structured-content)
 
 同期 POST で JSON-RPC メッセージを1件受け取ります。GET、SSE、バッチ、任意の HTTP ヘッダーの読み書き、ステータス指定は提供しません。通知の HTTP 202 や `Origin` 検証など、公式の Streamable HTTP の要件を GAS の `TextOutput` だけでは満たせません。Content Service が返すリダイレクトにクライアントが追従できるかは、必要に応じて接続先で確認してください。 [Apps Script Content Service](https://developers.google.com/apps-script/guides/content)

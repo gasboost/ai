@@ -1,28 +1,37 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), "gasboost-ai-pack-"));
+const destination = process.argv[2] ? resolve(process.argv[2]) : scratch;
 
 function run(command, args, cwd = scratch) {
   return execFileSync(command, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
 }
 
 try {
+  mkdirSync(destination, { recursive: true });
+  const toolManifest = JSON.parse(readFileSync(join(root, "packages", "tool", "package.json"), "utf8"));
   const tarballs = ["tool", "agent", "mcp"].map((name) => {
     const manifest = JSON.parse(readFileSync(join(root, "packages", name, "package.json"), "utf8"));
-    run("pnpm", ["pack", "--pack-destination", scratch], join(root, "packages", name));
-    const tarball = join(scratch, `gasboost-${name}-${manifest.version}.tgz`);
+    run("pnpm", ["pack", "--pack-destination", destination], join(root, "packages", name));
+    const tarball = join(destination, `gasboost-${name}-${manifest.version}.tgz`);
     const files = run("tar", ["-tzf", tarball]).trim().split("\n");
-    assert(files.includes("package/dist/index.js"));
-    assert(files.includes("package/dist/index.d.ts"));
+    assert(files.includes("package/dist/index.js"), `${tarball} is missing dist/index.js`);
+    assert(files.includes("package/dist/index.d.ts"), `${tarball} is missing dist/index.d.ts`);
     assert(files.every((file) => !file.includes("/src/") && !file.includes("node_modules")));
     const packed = JSON.parse(run("tar", ["-xOf", tarball, "package/package.json"]));
+    assert.equal(packed.name, manifest.name);
+    assert.equal(packed.version, manifest.version);
     assert(!JSON.stringify(packed).match(/workspace:|file:/));
+    if (name !== "tool") {
+      // Verify the manifest before the smoke test overrides the unpublished Tool dependency.
+      assert.equal(packed.dependencies[toolManifest.name], toolManifest.version);
+    }
     return tarball;
   });
   const appManifest = join(root, "packages", "mcp", "node_modules", "@gasboost", "app", "package.json");

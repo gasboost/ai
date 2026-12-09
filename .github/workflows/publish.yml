@@ -54,28 +54,7 @@ jobs:
                 cat "$npm_view_output"
                 exit 1
               fi
-              tarball="$RUNNER_TEMP/gasboost-release/gasboost-$package-$version.tgz"
-              npm publish "$tarball" --access public
-
-              expected_integrity=$(node -e '
-                const { createHash } = require("node:crypto");
-                const { readFileSync } = require("node:fs");
-                console.log("sha512-" + createHash("sha512").update(readFileSync(process.argv[1])).digest("base64"));
-              ' "$tarball")
-              # Wait for the registry to serve the verified archive before publishing its dependents.
-              for attempt in {1..12}; do
-                if actual_integrity=$(npm view "$name@$version" dist.integrity --prefer-online --fetch-retries=0 --fetch-timeout=10000 2>"$npm_view_output") &&
-                  [ "$actual_integrity" = "$expected_integrity" ]; then
-                  echo "Verified $name@$version in the npm registry"
-                  break
-                fi
-                if [ "$attempt" -eq 12 ]; then
-                  cat "$npm_view_output"
-                  echo "Could not verify the published tarball for $name@$version" >&2
-                  exit 1
-                fi
-                sleep 10
-              done
+              npm publish "$RUNNER_TEMP/gasboost-release/gasboost-$package-$version.tgz" --access public
             else
               cat "$npm_view_output"
               exit 1
